@@ -9,7 +9,7 @@ public class SectionRepository {
     private static SectionRepository instance;
     private final ArrayList<Section> sections = new ArrayList<>();
 
-    public SectionRepository() {
+    public  SectionRepository() {
     }
     public static SectionRepository getInstance() {
         if (instance == null) {

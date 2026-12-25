@@ -15,6 +15,7 @@ import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
 import com.example.gradingmadeeasy.Pena_SectionFolder.Pena_SectionTemplate;
+import com.example.gradingmadeeasy.Pena_SectionFolder.Section;
 
 public class Pena_SectionCreation extends AppCompatActivity {
 
@@ -41,10 +42,11 @@ public class Pena_SectionCreation extends AppCompatActivity {
         linkViews();
         setListeners();
 
-        // Weighted Category is the starting choice
+        // Weighted Category is the starting choice. This also fills in the formula box.
         weightedRadio.setChecked(true);
     }
 
+    // Links every XML id to its Java variable.
     private void linkViews() {
         exitButton = findViewById(R.id.exitButtonForSectionCreation);
         sectionNameInput = findViewById(R.id.sectionName);
@@ -59,8 +61,13 @@ public class Pena_SectionCreation extends AppCompatActivity {
         exitButton.setOnClickListener(v -> finish());
         createSectionButton.setOnClickListener(v -> createSection());
 
-        // Picking a grading system updates the formula shown
+        // Picking a grading system updates the formula shown.
         gradingSystemGroup.setOnCheckedChangeListener((group, checkedId) -> showFormula());
+    }
+
+    // The grading system that is currently selected.
+    private String getSelectedGradingSystem() {
+        return totalSumRadio.isChecked() ? Section.GRADING_TOTAL : Section.GRADING_WEIGHTED;
     }
 
     private void showFormula() {
@@ -77,7 +84,7 @@ public class Pena_SectionCreation extends AppCompatActivity {
         }
     }
 
-    // Checks the name, then opens the section screen with the name and grading systemm
+    // Checks the name, then opens a brand new section screen with the name and grading system.
     private void createSection() {
         String name = sectionNameInput.getText().toString().trim();
         if (name.isEmpty()) {
@@ -86,14 +93,12 @@ public class Pena_SectionCreation extends AppCompatActivity {
             return;
         }
 
-        // The grading system is the text of the selected radio button
-        RadioButton selected = totalSumRadio.isChecked() ? totalSumRadio : weightedRadio;
-
         Intent intent = new Intent(this, Pena_SectionTemplate.class);
         intent.putExtra(Pena_SectionTemplate.EXTRA_SECTION_NAME, name);
-        intent.putExtra(Pena_SectionTemplate.EXTRA_GRADING_SYSTEM, selected.getText().toString());
+        intent.putExtra(Pena_SectionTemplate.EXTRA_GRADING_SYSTEM, getSelectedGradingSystem());
         startActivity(intent);
 
+        // Close this screen so the section screen is the only one left above the dashboard.
         finish();
     }
 }
